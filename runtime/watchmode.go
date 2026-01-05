@@ -17,6 +17,16 @@ import (
 
 var developmentMode = os.Getenv("TEMPL_DEV_MODE") == "true"
 
+type Runtime struct {
+	DevelopmentMode bool
+}
+
+func NewRuntime(disableDevMode bool) *Runtime {
+	return &Runtime{
+		DevelopmentMode: !disableDevMode && developmentMode,
+	}
+}
+
 func GetDevModeTextFileName(templFileName string) string {
 	if strings.HasSuffix(templFileName, "_templ.go") {
 		templFileName = strings.TrimSuffix(templFileName, "_templ.go") + ".templ"
@@ -55,8 +65,8 @@ func normalizePath(p string) string {
 
 // WriteString writes the string to the writer. If development mode is enabled
 // s is replaced with the string at the index in the _templ.txt file.
-func WriteString(w io.Writer, index int, s string) (err error) {
-	if developmentMode {
+func (r *Runtime) WriteString(w io.Writer, index int, s string) (err error) {
+	if r.DevelopmentMode {
 		_, path, _, _ := runtime.Caller(1)
 		if !strings.HasSuffix(path, "_templ.go") {
 			return errors.New("templ: attempt to use WriteString from a non templ file")
@@ -82,6 +92,12 @@ func WriteString(w io.Writer, index int, s string) (err error) {
 	}
 	_, err = io.WriteString(w, s)
 	return err
+}
+
+// Fallback WriteString function for use without a Runtime instance.
+func WriteString(w io.Writer, index int, s string) error {
+	runtime := NewRuntime(false)
+	return runtime.WriteString(w, index, s)
 }
 
 var (
