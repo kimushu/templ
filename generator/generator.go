@@ -68,14 +68,7 @@ func WithoutDevMode() GenerateOpt {
 
 func WithCustomRepository(repo string) GenerateOpt {
 	return func(g *generator) error {
-		a := strings.LastIndex(repo, "@")
-		if a >= 0 {
-			g.options.CustomRepositoryBase = repo[:a]
-			g.options.CustomRepositorySuffix = repo[a:]
-		} else {
-			g.options.CustomRepositoryBase = repo
-			g.options.CustomRepositorySuffix = ""
-		}
+		g.options.CustomRepository = repo
 		return nil
 	}
 }
@@ -97,10 +90,8 @@ type GeneratorOptions struct {
 	GeneratedDate string
 	// Generate without development mode features.
 	DisableDevMode bool
-	// CustomRepositoryBase is the base URL of the custom repository for imports.
-	CustomRepositoryBase string
-	// CustomRepositorySuffix is the suffix of the custom repository for imports.
-	CustomRepositorySuffix string
+	// CustomRepository is the path of the custom repository for imports.
+	CustomRepository string
 }
 
 // HasGoChanged returns true if the Go code has changed between the previous and updated GeneratorOutput.
@@ -262,15 +253,14 @@ func (g *generator) writePackage() error {
 func (g *generator) writeImports() error {
 	var err error
 	// Always import templ because it's the interface type of all templates.
-	repoBase := g.options.CustomRepositoryBase
-	repoSuffix := g.options.CustomRepositorySuffix
-	if repoBase == "" {
-		repoBase = "github.com/a-h/templ"
+	repo := g.options.CustomRepository
+	if repo == "" {
+		repo = "github.com/a-h/templ"
 	}
-	if _, err = g.w.Write("import \"" + repoBase + repoSuffix + "\"\n"); err != nil {
+	if _, err = g.w.Write("import \"" + repo + "\"\n"); err != nil {
 		return err
 	}
-	if _, err = g.w.Write("import templruntime \"" + repoBase + "/runtime" + repoSuffix + "\"\n"); err != nil {
+	if _, err = g.w.Write("import templruntime \"" + repo + "/runtime\"\n"); err != nil {
 		return err
 	}
 	if _, err = g.w.Write("\n"); err != nil {
