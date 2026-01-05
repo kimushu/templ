@@ -59,6 +59,13 @@ func WithSkipCodeGeneratedComment() GenerateOpt {
 	}
 }
 
+func WithoutDevMode() GenerateOpt {
+	return func(g *generator) error {
+		g.options.DisableDevMode = true
+		return nil
+	}
+}
+
 type GeneratorOutput struct {
 	Options   GeneratorOptions  `json:"meta"`
 	SourceMap *parser.SourceMap `json:"sourceMap"`
@@ -468,6 +475,9 @@ func (g *generator) writeTemplate(nodeIdx int, t *parser.HTMLTemplate) error {
 		return err
 	}
 	indentLevel++
+	if _, err = g.w.WriteIndent(indentLevel, fmt.Sprintf("templ_7745c5c3_Runtime := templruntime.NewRuntime(%t)\n", g.options.DisableDevMode)); err != nil {
+		return err
+	}
 	// return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 	if _, err = g.w.WriteIndent(indentLevel, "return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {\n"); err != nil {
 		return err
