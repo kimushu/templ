@@ -79,6 +79,9 @@ func (cmd Generate) Run(ctx context.Context) (err error) {
 	if cmd.Args.DisableDevMode {
 		opts = append(opts, generator.WithoutDevMode())
 	}
+	if cmd.Args.CustomRepository != "" {
+		opts = append(opts, generator.WithCustomRepository(cmd.Args.CustomRepository))
+	}
 
 	// Check the version of the templ module.
 	if err := modcheck.Check(cmd.Args.Path); err != nil {

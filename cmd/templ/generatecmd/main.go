@@ -59,6 +59,8 @@ Args:
     Port to run the pprof server on.
   -keep-orphaned-files
     Keeps orphaned generated templ files. (default false)
+  -custom-repository <repository>
+    Use a custom repository for imports in generated code.
   -v
     Set log verbosity level to "debug". (default "info")
   -log-level
@@ -104,6 +106,7 @@ func NewArguments(stdout, stderr io.Writer, args []string) (cmdArgs Arguments, l
 	cmd.IntVar(&cmdArgs.WorkerCount, "w", runtime.NumCPU(), "")
 	cmd.IntVar(&cmdArgs.PPROFPort, "pprof", 0, "")
 	cmd.BoolVar(&cmdArgs.KeepOrphanedFiles, "keep-orphaned-files", false, "")
+	cmd.StringVar(&cmdArgs.CustomRepository, "custom-repository", "", "")
 	cmd.BoolVar(&cmdArgs.Lazy, "lazy", false, "")
 	verboseFlag := cmd.Bool("v", false, "")
 	logLevelFlag := cmd.String("log-level", "info", "")
@@ -161,6 +164,7 @@ type Arguments struct {
 	// PPROFPort is the port to run the pprof server on.
 	PPROFPort         int
 	KeepOrphanedFiles bool
+	CustomRepository  string
 	Lazy              bool
 }
 
